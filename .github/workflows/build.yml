@@ -1,0 +1,43 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  composer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake meson ninja-build pkg-config bison flex libssl-dev libjsoncpp-dev \
+            libexpat1-dev e2fsprogs unzip
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hwcomposer.waydroid
+          path: |
+            out/*.stripped.so
+            out/LICENSE.waydroid-nvidia
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: composer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: hwcomposer.waydroid
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp hwcomposer.waydroid.stripped.so hwcomposer.waydroid.so
+          sha256sum hwcomposer.waydroid.so > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" hwcomposer.waydroid.so LICENSE.waydroid-nvidia SHA256SUMS --repo "$GITHUB_REPOSITORY"
