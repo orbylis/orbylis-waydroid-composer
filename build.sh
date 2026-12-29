@@ -4,7 +4,7 @@
 #   HWC_WORK=DIR  where its inputs are downloaded and built (default ./work)
 set -euo pipefail
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
-# v0.4.0, the release Oculus installs on NVIDIA computers
+# v0.4.0, the release Orbylis installs on NVIDIA computers
 WNV_URL=https://github.com/Shiro836/waydroid-nvidia
 WNV_SHA=08dbccf378d0a24e6e56dc9d406a87c39c6e38c3
 export HWC_WORK=${HWC_WORK:-$HERE/work}
