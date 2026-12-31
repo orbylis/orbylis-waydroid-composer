@@ -1,4 +1,4 @@
-From: Oculus
+From: Orbylis
 Subject: [PATCH] hwcomposer: size each app window to its app
 
 In multi-window mode every app had a maximized window the size of the whole
